@@ -19,7 +19,7 @@
     "desktop:build": "next build && node scripts/prepare-desktop.mjs",
     "desktop:dist": "pnpm desktop:build && electron-builder --linux",
     "desktop:start": "pnpm desktop:build && electron-builder --linux --dir && ./dist/linux-unpacked/ytboard",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
