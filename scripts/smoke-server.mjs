@@ -50,7 +50,14 @@ try {
 } catch (e) {
   console.error("Smoke test falló:", e.message);
 } finally {
+  // Esperar a que el servidor se cierre: en Windows la base de datos sigue bloqueada mientras tanto.
+  const exited = new Promise((r) => child.once("exit", r));
   child.kill();
-  rmSync(data, { recursive: true, force: true });
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+  try {
+    rmSync(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  } catch {
+    // Una carpeta temporal que no se puede borrar no invalida la prueba.
+  }
 }
 process.exit(ok ? 0 : 1);
