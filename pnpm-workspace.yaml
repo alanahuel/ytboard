@@ -1,3 +1,8 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Electron descarga su binario en el primer arranque (node_modules/electron/index.js);
+  # no se ejecutan scripts de instalación por seguridad, igual que en Naipes.
+  electron: false
+  electron-winstaller: false
+  esbuild: false

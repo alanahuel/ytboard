@@ -1,26 +1,366 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+  YTBoard sigue el diseño de alannahuel.com: papel crema, tinta y un solo acento
+  rojo (#c8102e, el de Naipes). Bordes de tinta de 2 px con sombra dura desplazada,
+  el «naipe» (tarjeta con marco rojo interior) y puntos de pizarra de fondo.
+  En oscuro pasa de rotulador sobre papel a tiza sobre pizarra.
+  Los tokens de shadcn se alimentan de esta paleta.
+*/
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f7f1e3;
+  --paper-2: #efe6d2;
+  --card-paper: #fbf7ee;
+  --ink: #1c1a18;
+  --ink-soft: #3d3832;
+  --muted-ink: #6e655a;
+  --line: #ddd2bc;
+  --red: #c8102e;
+  --red-hover: #a90d27;
+  --red-fill: #c8102e;
+  --red-fill-hover: #a90d27;
+  --red-soft: #f6dcdf;
+  --ok: #1b6e45;
+  --dot: #1c1a1814;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--card-paper);
+  --card-foreground: var(--ink);
+  --popover: var(--card-paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--red-fill);
+  --primary-foreground: #ffffff;
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--paper-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--red);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--red);
+  --chart-1: #c8102e;
+  --chart-2: #3b6fb6;
+  --chart-3: #c27c0e;
+  --chart-4: #2f9466;
+  --chart-5: #7c5cbf;
+  --radius: 0.625rem;
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--red-fill);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--paper-2);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--red);
+}
+
+.dark {
+  --paper: #171614;
+  --paper-2: #201e1b;
+  --card-paper: #1d1b19;
+  --ink: #ece6da;
+  --ink-soft: #d6cfc2;
+  --muted-ink: #a39a8d;
+  --line: #34302b;
+  /* Rojo de texto AA sobre la pizarra; los rellenos siguen siendo #c8102e. */
+  --red: #ef5268;
+  --red-hover: #f6707f;
+  --red-soft: #3a1a20;
+  --ok: #4cc38a;
+  --dot: #ece6da12;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-playfair), Georgia, serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  /* Paleta propia de la web */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-acento: var(--red);
+  --color-acento-soft: var(--red-soft);
+  --color-ok: var(--ok);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Sombra dura de tinta, la firma de la web */
+  --shadow-hard-sm: 2px 2px 0 var(--ink);
+  --shadow-hard: 3px 3px 0 var(--ink);
+  --shadow-hard-lg: 4px 4px 0 var(--ink);
+  --shadow-hard-xl: 5px 5px 0 var(--ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Puntos de pizarra blanca, muy suaves. */
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+  /* Playfair trae números antiguos por defecto («V01» se leía «Vo1»): en títulos, de caja alta. */
+  .font-heading,
+  h1,
+  h2,
+  h3 {
+    font-variant-numeric: lining-nums;
+  }
+  ::selection {
+    background: var(--red-soft);
+    color: var(--ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Etiqueta pequeña en rojo y mayúsculas que encabeza las secciones. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  color: var(--red);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* El naipe: tarjeta crema, borde de tinta, sombra dura y marco rojo interior. */
+@utility naipe {
+  position: relative;
+  background: var(--card-paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1.5px solid color-mix(in srgb, var(--red) 30%, transparent);
+    border-radius: 9px;
+    pointer-events: none;
+  }
+}
+
+/* Notas de Obsidian leídas en YTBoard: la prosa de los ensayos de la web. */
+.note-prose {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.note-prose > * + * {
+  margin-top: 1em;
+}
+.note-prose h1,
+.note-prose h2,
+.note-prose h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 1.8em;
+}
+.note-prose h1 {
+  font-size: 1.9rem;
+}
+.note-prose h2 {
+  font-size: 1.55rem;
+}
+.note-prose h3 {
+  font-size: 1.25rem;
+}
+.note-prose a {
+  color: var(--red);
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
+.note-prose ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.note-prose ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.note-prose li::marker {
+  color: var(--red);
+}
+.note-prose blockquote {
+  border-left: 3px solid var(--red);
+  padding-left: 1.1em;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.note-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.05em 0.35em;
+}
+.note-prose pre {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1em;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+.note-prose pre code {
+  border: 0;
+  padding: 0;
+}
+.note-prose table {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  border-collapse: collapse;
+  width: 100%;
+}
+.note-prose th,
+.note-prose td {
+  border: 1px solid var(--line);
+  padding: 0.4em 0.6em;
+  text-align: left;
+}
+.note-prose th {
+  background: var(--paper-2);
+}
+.note-prose hr {
+  border: 0;
+  text-align: center;
+  height: auto;
+}
+.note-prose hr::before {
+  content: "♦  ♦  ♦";
+  color: var(--red);
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+}
+.note-prose input[type="checkbox"] {
+  accent-color: var(--red);
+  margin-right: 0.4em;
+}
+
+/* ── Lienzo (React Flow) con la misma tinta y papel ──────────────── */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--ink-soft);
+  --xy-edge-stroke-selected: var(--red);
+  --xy-connectionline-stroke: var(--red);
+  --xy-handle-background-color: var(--ink);
+  --xy-handle-border-color: var(--card-paper);
+  --xy-minimap-background-color: var(--card-paper);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--paper-2) 70%, transparent);
+  --xy-minimap-node-background-color: var(--line);
+  --xy-controls-button-background-color: var(--card-paper);
+  --xy-controls-button-background-color-hover: var(--paper-2);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--ink);
+  --xy-attribution-background-color: transparent;
+  --xy-resize-background-color: var(--red);
+  --xy-selection-background-color: color-mix(in srgb, var(--red) 8%, transparent);
+  --xy-selection-border: 1px dashed var(--red);
+}
+.react-flow__controls,
+.react-flow__minimap {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.react-flow__attribution a {
+  color: var(--muted-ink);
+}
+.react-flow__node-frame {
+  pointer-events: all;
+}
+/* Puntos de conexión: aparecen al pasar por encima o al seleccionar. */
+.react-flow__handle.board-handle {
+  width: 11px;
+  height: 11px;
+  background: var(--card-paper);
+  border: 2px solid var(--ink);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.react-flow__node:hover .board-handle,
+.react-flow__node.selected .board-handle,
+.react-flow.connecting .board-handle {
+  opacity: 1;
+}
+.react-flow__handle.board-handle:hover {
+  background: var(--red);
+  border-color: var(--red);
+}
+.react-flow__node.selected:not(.react-flow__node-frame) {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -1,0 +1,68 @@
+# App de escritorio de YTBoard (mismo esquema que Naipes).
+# El servidor Next standalone viaja fuera del asar (extraResources), porque
+# server.js hace chdir a su carpeta; el asar solo lleva el envoltorio.
+# Sin firmar en ninguna plataforma (no hay Apple Developer ID ni certificado
+# de Windows): macOS pide clic derecho → Abrir la primera vez.
+appId: com.alanahuel.ytboard
+productName: YTBoard
+copyright: Copyright © 2026 Alan Nahuel
+directories:
+  output: dist
+files:
+  - "!**/*"
+  - electron/**/*
+  - build/icon.png
+  - package.json
+extraResources:
+  - from: .desktop
+    to: .
+    filter:
+      - "server/**/*"
+  # Fuera del asar: el servidor lo carga con --require en modo Node.
+  - from: electron/server-guard.cjs
+    to: server-guard.cjs
+  - from: LICENSE
+    to: LICENSE
+mac:
+  icon: build/icon.png
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  identity: null
+  notarize: false
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-${arch}-setup.${ext}"
+  signExecutable: false
+nsis:
+  oneClick: true
+  perMachine: false
+linux:
+  icon: build/icon.png
+  category: AudioVideo
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+  syncDesktopName: true
+  executableName: ytboard
+deb:
+  # electron-builder pide un correo de mantenedor para el .deb.
+  maintainer: "Alan Nahuel <96840359+alanahuel@users.noreply.github.com>"
+publish:
+  # Las releases viven en GitHub; el workflow las crea como borrador.
+  - provider: github
+    owner: alanahuel
+    repo: ytboard
+    releaseType: draft
